@@ -356,18 +356,32 @@ function init() {
 
   $("geoBtn").addEventListener("click", () => {
     if (!navigator.geolocation) {
-      alert("当前浏览器不支持地理定位");
+      alert("当前设备不支持地理定位");
       return;
     }
+    const btn = $("geoBtn");
+    btn.disabled = true;
+    btn.textContent = "📍 定位中...";
     navigator.geolocation.getCurrentPosition(
       (p) => {
         $("citySelect").value = "custom";
         $("customCoordsGroup").hidden = false;
-        $("latInput").value = p.coords.latitude.toFixed(4);
-        $("lonInput").value = p.coords.longitude.toFixed(4);
+        $("latInput").value = p.coords.latitude.toFixed(6);
+        $("lonInput").value = p.coords.longitude.toFixed(6);
+        btn.disabled = false;
+        btn.textContent = `📍 ±${Math.round(p.coords.accuracy)}m`;
         renderAll();
       },
-      () => alert("无法获取定位，请检查浏览器权限或手动选择城市")
+      (err) => {
+        btn.disabled = false;
+        btn.textContent = "📍 定位";
+        alert(`无法获取精准定位 (${err.message})，请检查 GPS/定位权限或手动输入经纬度`);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      }
     );
   });
 }
