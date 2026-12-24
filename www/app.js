@@ -49,14 +49,89 @@ function getCoords() {
   return { lat, lon };
 }
 
-function drawLitMoonDisc(ctx, cx, cy, r, phase) {
-  // Dark side
-  ctx.fillStyle = "#182038";
+// Procedural photorealistic lunar surface texture (cached offscreen)
+let _moonTextureCanvas = null;
+function getMoonTextureCanvas(size = 256) {
+  if (_moonTextureCanvas) return _moonTextureCanvas;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  const cx = size / 2;
+  const cy = size / 2;
+  const r = size / 2;
+
+  // Base lunar regolith gradient with subtle limb darkening
+  const baseGrad = ctx.createRadialGradient(cx * 0.85, cy * 0.82, r * 0.1, cx, cy, r);
+  baseGrad.addColorStop(0, "#fdf6e3");
+  baseGrad.addColorStop(0.55, "#e6dcc3");
+  baseGrad.addColorStop(0.88, "#c2b69b");
+  baseGrad.addColorStop(1, "#8c826d");
+  ctx.fillStyle = baseGrad;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
-  // Lit side using terminator ellipse
+  // Lunar Maria (dark basaltic plains)
+  const maria = [
+    { x: 0.36, y: 0.38, rx: 0.18, ry: 0.14, rot: -0.3, a: 0.22 },
+    { x: 0.56, y: 0.34, rx: 0.15, ry: 0.12, rot: 0.2, a: 0.20 },
+    { x: 0.64, y: 0.48, rx: 0.16, ry: 0.15, rot: 0.4, a: 0.24 },
+    { x: 0.42, y: 0.54, rx: 0.14, ry: 0.11, rot: -0.2, a: 0.16 },
+    { x: 0.30, y: 0.56, rx: 0.12, ry: 0.16, rot: 0.1, a: 0.19 },
+    { x: 0.72, y: 0.36, rx: 0.08, ry: 0.07, rot: 0, a: 0.22 },
+  ];
+  maria.forEach((m) => {
+    ctx.save();
+    ctx.translate(m.x * size, m.y * size);
+    ctx.rotate(m.rot);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, m.rx * size);
+    g.addColorStop(0, `rgba(62, 66, 82, ${m.a})`);
+    g.addColorStop(0.7, `rgba(62, 66, 82, ${m.a * 0.5})`);
+    g.addColorStop(1, "rgba(62, 66, 82, 0)");
+    ctx.fillStyle = g;
+    ctx.scale(1, m.ry / m.rx);
+    ctx.beginPath();
+    ctx.arc(0, 0, m.rx * size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Subtle craters (deterministic pseudo-random)
+  let seed = 42;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < 45; i++) {
+    const angle = rand() * Math.PI * 2;
+    const dist = Math.sqrt(rand()) * r * 0.86;
+    const x = cx + Math.cos(angle) * dist;
+    const y = cy + Math.sin(angle) * dist;
+    const cr = 1.5 + rand() * (size * 0.025);
+    ctx.fillStyle = `rgba(80, 76, 68, ${0.08 + rand() * 0.12})`;
+    ctx.beginPath();
+    ctx.arc(x, y, cr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255, 250, 235, ${0.12 + rand() * 0.12})`;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(x - cr * 0.15, y - cr * 0.15, cr * 0.9, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  _moonTextureCanvas = c;
+  return c;
+}
+
+function drawLitMoonDisc(ctx, cx, cy, r, phase) {
+  // Dark side (earthshine subtle blue-navy)
+  ctx.fillStyle = "#101628";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Lit side using terminator ellipse + photorealistic lunar texture
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -65,7 +140,6 @@ function drawLitMoonDisc(ctx, cx, cy, r, phase) {
   const waxing = phase <= 0.5;
   const k = Math.cos(phase * 2 * Math.PI); // 1 at new, 0 at quarter, -1 at full
 
-  ctx.fillStyle = "#f4e6be";
   ctx.beginPath();
   if (waxing) {
     ctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
@@ -75,7 +149,10 @@ function drawLitMoonDisc(ctx, cx, cy, r, phase) {
     ctx.ellipse(cx, cy, Math.abs(k) * r, r, 0, -Math.PI / 2, Math.PI / 2, k > 0);
   }
   ctx.closePath();
-  ctx.fill();
+  ctx.clip();
+
+  const tex = getMoonTextureCanvas(256);
+  ctx.drawImage(tex, cx - r, cy - r, r * 2, r * 2);
   ctx.restore();
 }
 
@@ -156,16 +233,31 @@ function drawViewfinder(angularDiamArcmin, phase) {
   const moonRadiusPx = Math.max(3, (moonHeightRatio * h) / 2);
   drawLitMoonDisc(ctx, w / 2, h / 2, moonRadiusPx, phase);
 
-  // Viewfinder corner brackets
-  ctx.strokeStyle = "rgba(245, 196, 81, 0.7)";
-  ctx.lineWidth = 2;
+  // Nikon Z-series EVF HUD overlay
+  ctx.strokeStyle = "rgba(245, 196, 81, 0.78)";
+  ctx.lineWidth = 1.8;
   const b = 14;
   ctx.beginPath();
-  ctx.moveTo(10, 10 + b); ctx.lineTo(10, 10); ctx.lineTo(10 + b, 10);
-  ctx.moveTo(w - 10 - b, 10); ctx.lineTo(w - 10, 10); ctx.lineTo(w - 10, 10 + b);
-  ctx.moveTo(10, h - 10 - b); ctx.lineTo(10, h - 10); ctx.lineTo(10 + b, h - 10);
-  ctx.moveTo(w - 10 - b, h - 10); ctx.lineTo(w - 10, h - 10); ctx.lineTo(w - 10, h - 10 - b);
+  ctx.moveTo(12, 12 + b); ctx.lineTo(12, 12); ctx.lineTo(12 + b, 12);
+  ctx.moveTo(w - 12 - b, 12); ctx.lineTo(w - 12, 12); ctx.lineTo(w - 12, 12 + b);
+  ctx.moveTo(12, h - 12 - b); ctx.lineTo(12, h - 12); ctx.lineTo(12 + b, h - 12);
+  ctx.moveTo(w - 12 - b, h - 12); ctx.lineTo(w - 12, h - 12); ctx.lineTo(w - 12, h - 12 - b);
   ctx.stroke();
+
+  // Center AF/MF reticle
+  ctx.strokeStyle = "rgba(245, 196, 81, 0.45)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(w / 2 - 18, h / 2 - 18, 36, 36);
+
+  // EVF bottom telemetry bar
+  ctx.fillStyle = "rgba(5, 8, 17, 0.72)";
+  ctx.fillRect(0, h - 24, w, 24);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "600 11px Inter, sans-serif";
+  const ap = $("apertureSelect").value;
+  const iso = $("isoSelect").value;
+  const sh = $("recShutterVal").textContent;
+  ctx.fillText(`NIKON Z  |  MF  |  ${focal}mm  |  f/${ap}  ${sh}  ISO ${iso}`, 12, h - 8);
 }
 
 function updateExposure(illuminationFraction) {
