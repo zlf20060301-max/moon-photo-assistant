@@ -1,0 +1,6 @@
+{
+  "appId": "com.lunashot.app",
+  "appName": "LunaShot",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

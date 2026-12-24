@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LunaShot</string>
+    <string name="title_activity_main">LunaShot</string>
+    <string name="package_name">com.lunashot.app</string>
+    <string name="custom_url_scheme">com.lunashot.app</string>
+</resources>
