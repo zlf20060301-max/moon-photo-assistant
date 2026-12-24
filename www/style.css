@@ -36,9 +36,136 @@ body {
 }
 
 .app-shell {
-  max-width: 1360px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 16px 20px 40px;
+  padding: 16px 16px 96px;
+}
+
+/* Splash Screen */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at 50% 42%, #131c3d 0%, #070b18 70%);
+  display: grid;
+  place-items: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.splash-screen.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.splash-moon-ring {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 196, 81, 0.1);
+  border: 1px solid rgba(245, 196, 81, 0.4);
+  animation: splashGlow 1.6s ease-in-out infinite;
+}
+
+.splash-moon-disc {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff5d6, #f5c451 65%, #b8861b 100%);
+  box-shadow: 0 0 28px rgba(245, 196, 81, 0.55);
+  animation: splashMoonScale 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.splash-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.splash-sub {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
+
+@keyframes splashGlow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 24px rgba(245, 196, 81, 0.2); }
+  50% { transform: scale(1.06); box-shadow: 0 0 42px rgba(245, 196, 81, 0.42); }
+}
+
+@keyframes splashMoonScale {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Multi-page & Bottom Navigation */
+.pages-container {
+  position: relative;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(11, 16, 32, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.nav-item {
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.nav-item:hover {
+  transform: none;
+}
+
+.nav-item.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.nav-icon {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.nav-label {
+  font-size: 11px;
 }
 
 /* Glassmorphism & Entrance Animations */

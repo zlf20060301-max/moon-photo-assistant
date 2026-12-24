@@ -49,25 +49,7 @@ function getCoords() {
   return { lat, lon };
 }
 
-function drawMoonPhase(canvas, phase) {
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width;
-  const h = canvas.height;
-  const r = w * 0.42;
-  const cx = w / 2;
-  const cy = h / 2;
-
-  ctx.clearRect(0, 0, w, h);
-
-  // Subtle glow
-  const grad = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 1.25);
-  grad.addColorStop(0, "rgba(245, 196, 81, 0.22)");
-  grad.addColorStop(1, "rgba(245, 196, 81, 0)");
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
-  ctx.fill();
-
+function drawLitMoonDisc(ctx, cx, cy, r, phase) {
   // Dark side
   ctx.fillStyle = "#182038";
   ctx.beginPath();
@@ -97,7 +79,29 @@ function drawMoonPhase(canvas, phase) {
   ctx.restore();
 }
 
-function drawViewfinder(angularDiamArcmin) {
+function drawMoonPhase(canvas, phase) {
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+  const r = w * 0.42;
+  const cx = w / 2;
+  const cy = h / 2;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle glow
+  const grad = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 1.25);
+  grad.addColorStop(0, "rgba(245, 196, 81, 0.22)");
+  grad.addColorStop(1, "rgba(245, 196, 81, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawLitMoonDisc(ctx, cx, cy, r, phase);
+}
+
+function drawViewfinder(angularDiamArcmin, phase) {
   const canvas = $("viewfinderCanvas");
   const ctx = canvas.getContext("2d");
   const w = canvas.width;
@@ -148,12 +152,9 @@ function drawViewfinder(angularDiamArcmin) {
     ctx.stroke();
   }
 
-  // Draw Moon at true angular scale
-  const moonRadiusPx = Math.max(2, (moonHeightRatio * h) / 2);
-  ctx.fillStyle = "#f4e6be";
-  ctx.beginPath();
-  ctx.arc(w / 2, h / 2, moonRadiusPx, 0, Math.PI * 2);
-  ctx.fill();
+  // Draw Moon at true angular scale AND actual selected-time phase
+  const moonRadiusPx = Math.max(3, (moonHeightRatio * h) / 2);
+  drawLitMoonDisc(ctx, w / 2, h / 2, moonRadiusPx, phase);
 
   // Viewfinder corner brackets
   ctx.strokeStyle = "rgba(245, 196, 81, 0.7)";
@@ -313,7 +314,7 @@ function renderAll() {
   $("moonsetVal").textContent = formatTime(times.set);
 
   drawMoonPhase($("moonPhaseCanvas"), illum.phase);
-  drawViewfinder(pos.angularDiameterArcmin);
+  drawViewfinder(pos.angularDiameterArcmin, illum.phase);
   updateExposure(illum.fraction);
   drawTrajectory(date, lat, lon);
 }
@@ -332,6 +333,24 @@ function setNow() {
 }
 
 function init() {
+  // Splash screen auto-dismiss (or tap to skip)
+  const splash = $("splashScreen");
+  if (splash) {
+    const hideSplash = () => splash.classList.add("hide");
+    setTimeout(hideSplash, 1500);
+    splash.addEventListener("click", hideSplash);
+  }
+
+  // Bottom navigation page switching
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      $(btn.dataset.target).classList.add("active");
+    });
+  });
+
   setNow();
 
   $("citySelect").addEventListener("change", () => {

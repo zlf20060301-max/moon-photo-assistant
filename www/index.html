@@ -2,18 +2,29 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LunaShot · 月亮摄影助手</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>LunaShot · 尼康拍月助手</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- 开机动画 -->
+  <div id="splashScreen" class="splash-screen">
+    <div class="splash-content">
+      <div class="splash-moon-ring">
+        <div class="splash-moon-disc"></div>
+      </div>
+      <h1 class="splash-title">LunaShot</h1>
+      <p class="splash-sub">尼康 Nikon 拍月助手</p>
+    </div>
+  </div>
+
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">🌙</div>
         <div>
-          <h1>LunaShot <span class="badge">月亮摄影助手</span></h1>
-          <p class="subtitle">尼康 Nikon 拍月专用 · 月相星历 · 尼克尔焦段构图 · Looney 11 曝光</p>
+          <h1>LunaShot <span class="badge">Nikon 专用</span></h1>
+          <p class="subtitle">月相星历 · 尼克尔取景 · Looney 11 曝光</p>
         </div>
       </div>
 
@@ -34,9 +45,9 @@
 
         <div class="control-group custom-coords" id="customCoordsGroup" hidden>
           <label for="latInput">纬度</label>
-          <input type="number" id="latInput" step="0.01" value="39.90" />
+          <input type="number" id="latInput" step="0.0001" value="39.9042" />
           <label for="lonInput">经度</label>
-          <input type="number" id="lonInput" step="0.01" value="116.41" />
+          <input type="number" id="lonInput" step="0.0001" value="116.4074" />
         </div>
 
         <div class="control-group">
@@ -50,197 +61,225 @@
         </div>
 
         <button id="nowBtn" class="btn-secondary" title="重置为当前时间">此时此刻</button>
-        <button id="geoBtn" class="btn-primary" title="使用浏览器定位">📍 定位</button>
+        <button id="geoBtn" class="btn-primary" title="使用高精度 GPS 定位">📍 定位</button>
       </div>
     </header>
 
-    <main class="dashboard-grid">
-      <!-- 1. 月相与实时星历卡片 -->
-      <section class="card moon-overview-card">
-        <div class="card-header">
-          <h2>月相与实时星历</h2>
-          <span class="pill" id="supermoonBadge" hidden>✨ 超级月亮</span>
-        </div>
-        <div class="moon-hero">
-          <div class="moon-visual-wrap">
-            <canvas id="moonPhaseCanvas" width="180" height="180"></canvas>
-            <div class="moon-phase-label" id="phaseName">--</div>
+    <main class="pages-container">
+      <!-- 页面 1: 月相与星历 -->
+      <section class="page active" id="page-ephemeris">
+        <div class="card moon-overview-card">
+          <div class="card-header">
+            <h2>月相与实时星历</h2>
+            <span class="pill" id="supermoonBadge" hidden>✨ 超级月亮</span>
           </div>
-          <div class="ephemeris-stats">
-            <div class="stat-item">
-              <span class="stat-label">照明度</span>
-              <span class="stat-value" id="illuminationVal">--%</span>
+          <div class="moon-hero">
+            <div class="moon-visual-wrap">
+              <canvas id="moonPhaseCanvas" width="180" height="180"></canvas>
+              <div class="moon-phase-label" id="phaseName">--</div>
             </div>
-            <div class="stat-item">
-              <span class="stat-label">月龄</span>
-              <span class="stat-value" id="lunarAgeVal">-- 天</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">方位角</span>
-              <span class="stat-value" id="azimuthVal">--°</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">高度角</span>
-              <span class="stat-value" id="altitudeVal">--°</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">地月距离</span>
-              <span class="stat-value" id="distanceVal">-- km</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">视直径</span>
-              <span class="stat-value" id="angularSizeVal">--′</span>
+            <div class="ephemeris-stats">
+              <div class="stat-item">
+                <span class="stat-label">照明度</span>
+                <span class="stat-value" id="illuminationVal">--%</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">月龄</span>
+                <span class="stat-value" id="lunarAgeVal">-- 天</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">方位角</span>
+                <span class="stat-value" id="azimuthVal">--°</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">高度角</span>
+                <span class="stat-value" id="altitudeVal">--°</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">地月距离</span>
+                <span class="stat-value" id="distanceVal">-- km</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">视直径</span>
+                <span class="stat-value" id="angularSizeVal">--′</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="rise-set-bar">
-          <div class="rs-item">
-            <span class="rs-icon">🌅</span>
-            <div>
-              <small>月出</small>
-              <strong id="moonriseVal">--:--</strong>
+          <div class="rise-set-bar">
+            <div class="rs-item">
+              <span class="rs-icon">🌅</span>
+              <div>
+                <small>月出</small>
+                <strong id="moonriseVal">--:--</strong>
+              </div>
+            </div>
+            <div class="rs-item">
+              <span class="rs-icon">🔝</span>
+              <div>
+                <small>上中天</small>
+                <strong id="transitVal">--:--</strong>
+              </div>
+            </div>
+            <div class="rs-item">
+              <span class="rs-icon">🌇</span>
+              <div>
+                <small>月落</small>
+                <strong id="moonsetVal">--:--</strong>
+              </div>
             </div>
           </div>
-          <div class="rs-item">
-            <span class="rs-icon">🔝</span>
-            <div>
-              <small>上中天</small>
-              <strong id="transitVal">--:--</strong>
+        </div>
+      </section>
+
+      <!-- 页面 2: 尼康焦段与构图模拟 -->
+      <section class="page" id="page-framing">
+        <div class="card framing-card">
+          <div class="card-header">
+            <h2>尼康焦段与构图模拟</h2>
+            <span class="muted" id="fovSummary">视角: --° × --°</span>
+          </div>
+
+          <div class="framing-controls">
+            <div class="control-row">
+              <label for="sensorSelect">尼康机身画幅 (Nikon)</label>
+              <select id="sensorSelect">
+                <option value="35.9,23.9,1">尼康 FX 全画幅 (Z9/Z8/Z7II/Z6III/Zf, 1.0x)</option>
+                <option value="23.5,15.7,1.5">尼康 DX 画幅 (Z50II/Zfc/Z30/D500, 1.5x)</option>
+                <option value="23.5,15.7,1.5">尼康 FX 机内 DX 裁切模式 (1.5x)</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="focalSlider">镜头焦距: <strong id="focalVal">400 mm</strong> <span class="muted" id="eqFocalVal">(等效 400mm)</span></label>
+              <input type="range" id="focalSlider" min="14" max="1200" step="1" value="400" />
+            </div>
+
+            <div class="preset-chips">
+              <button class="chip" data-focal="24">24mm 地景</button>
+              <button class="chip" data-focal="200">Z 70-200</button>
+              <button class="chip active" data-focal="400">Z 400/4.5</button>
+              <button class="chip" data-focal="600">Z 180-600</button>
+              <button class="chip" data-focal="800">Z 800/6.3</button>
+              <button class="chip" data-focal="1200">1200mm (加增距镜)</button>
             </div>
           </div>
-          <div class="rs-item">
-            <span class="rs-icon">🌇</span>
-            <div>
-              <small>月落</small>
-              <strong id="moonsetVal">--:--</strong>
+
+          <div class="viewfinder-wrap">
+            <canvas id="viewfinderCanvas" width="420" height="280"></canvas>
+            <div class="viewfinder-meta">
+              <span>月亮占画面高度: <strong id="moonFillPct">--%</strong></span>
+              <span id="compositionTip">--</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. 焦段与构图模拟器 -->
-      <section class="card framing-card">
-        <div class="card-header">
-          <h2>焦段与构图模拟</h2>
-          <span class="muted" id="fovSummary">视角: --° × --°</span>
-        </div>
-
-        <div class="framing-controls">
-          <div class="control-row">
-            <label for="sensorSelect">尼康机身画幅 (Nikon)</label>
-            <select id="sensorSelect">
-              <option value="35.9,23.9,1">尼康 FX 全画幅 (Z9/Z8/Z7II/Z6III/Zf, 1.0x)</option>
-              <option value="23.5,15.7,1.5">尼康 DX 画幅 (Z50II/Zfc/Z30/D500, 1.5x)</option>
-              <option value="23.5,15.7,1.5">尼康 FX 机内 DX 裁切模式 (1.5x)</option>
-            </select>
+      <!-- 页面 3: Looney 11 曝光计算器 -->
+      <section class="page" id="page-exposure">
+        <div class="card exposure-card">
+          <div class="card-header">
+            <h2>曝光计算器 (Looney 11)</h2>
+            <span class="pill" id="evCompBadge">补偿: 0 EV</span>
           </div>
 
-          <div class="control-row">
-            <label for="focalSlider">镜头焦距: <strong id="focalVal">400 mm</strong> <span class="muted" id="eqFocalVal">(等效 400mm)</span></label>
-            <input type="range" id="focalSlider" min="14" max="1200" step="1" value="400" />
-          </div>
-
-          <div class="preset-chips">
-            <button class="chip" data-focal="24">24mm 地景</button>
-            <button class="chip" data-focal="200">Z 70-200</button>
-            <button class="chip active" data-focal="400">Z 400/4.5</button>
-            <button class="chip" data-focal="600">Z 180-600</button>
-            <button class="chip" data-focal="800">Z 800/6.3</button>
-            <button class="chip" data-focal="1200">1200mm (加增距镜)</button>
-          </div>
-        </div>
-
-        <div class="viewfinder-wrap">
-          <canvas id="viewfinderCanvas" width="420" height="280"></canvas>
-          <div class="viewfinder-meta">
-            <span>月亮占画面高度: <strong id="moonFillPct">--%</strong></span>
-            <span id="compositionTip">--</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. 曝光参数计算器 (Looney 11) -->
-      <section class="card exposure-card">
-        <div class="card-header">
-          <h2>曝光计算器 (Looney 11)</h2>
-          <span class="pill" id="evCompBadge">补偿: 0 EV</span>
-        </div>
-
-        <div class="exposure-inputs">
-          <div class="exp-field">
-            <label for="apertureSelect">光圈 (Aperture)</label>
-            <select id="apertureSelect">
-              <option value="2.8">f/2.8</option>
-              <option value="4">f/4</option>
-              <option value="5.6">f/5.6</option>
-              <option value="8">f/8</option>
-              <option value="11" selected>f/11 (推荐锐度)</option>
-              <option value="16">f/16</option>
-            </select>
-          </div>
-          <div class="exp-field">
-            <label for="isoSelect">感光度 (ISO)</label>
-            <select id="isoSelect">
-              <option value="100" selected>ISO 100</option>
-              <option value="200">ISO 200</option>
-              <option value="400">ISO 400</option>
-              <option value="800">ISO 800</option>
-              <option value="1600">ISO 1600</option>
-              <option value="3200">ISO 3200</option>
-            </select>
-          </div>
-          <div class="exp-field">
-            <label for="sceneModeSelect">拍摄模式</label>
-            <select id="sceneModeSelect">
-              <option value="auto" selected>按当前月相自动</option>
-              <option value="full">满月特写 (保留环形山)</option>
-              <option value="eclipse">月全食 / 红月亮 (+6 EV)</option>
-              <option value="earthshine">新月地球照 (+8 EV)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="exposure-result-box">
-          <div class="shutter-readout">
-            <small>推荐快门速度</small>
-            <div class="big-shutter" id="recShutterVal">1/125 s</div>
-          </div>
-          <div class="shutter-safety">
-            <div>
-              <small>防拖影安全快门上限</small>
-              <strong id="maxShutterVal">1/100 s</strong>
+          <div class="exposure-inputs">
+            <div class="exp-field">
+              <label for="apertureSelect">光圈 (Aperture)</label>
+              <select id="apertureSelect">
+                <option value="2.8">f/2.8</option>
+                <option value="4">f/4</option>
+                <option value="5.6">f/5.6</option>
+                <option value="8">f/8</option>
+                <option value="11" selected>f/11 (推荐锐度)</option>
+                <option value="16">f/16</option>
+              </select>
             </div>
-            <div id="motionWarning" class="status-ok">✓ 画面清晰无拖影</div>
+            <div class="exp-field">
+              <label for="isoSelect">感光度 (ISO)</label>
+              <select id="isoSelect">
+                <option value="100" selected>ISO 100</option>
+                <option value="200">ISO 200</option>
+                <option value="400">ISO 400</option>
+                <option value="800">ISO 800</option>
+                <option value="1600">ISO 1600</option>
+                <option value="3200">ISO 3200</option>
+              </select>
+            </div>
+            <div class="exp-field">
+              <label for="sceneModeSelect">拍摄模式</label>
+              <select id="sceneModeSelect">
+                <option value="auto" selected>按当前月相自动</option>
+                <option value="full">满月特写 (保留环形山)</option>
+                <option value="eclipse">月全食 / 红月亮 (+6 EV)</option>
+                <option value="earthshine">新月地球照 (+8 EV)</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <p class="hint-text" id="exposureAdvice">
-          尼康提示：建议开启「高光重点测光」或「点测光」对准月亮亮部，防止满月过曝。
-        </p>
+          <div class="exposure-result-box">
+            <div class="shutter-readout">
+              <small>推荐快门速度</small>
+              <div class="big-shutter" id="recShutterVal">1/125 s</div>
+            </div>
+            <div class="shutter-safety">
+              <div>
+                <small>防拖影安全快门上限</small>
+                <strong id="maxShutterVal">1/100 s</strong>
+              </div>
+              <div id="motionWarning" class="status-ok">✓ 画面清晰无拖影</div>
+            </div>
+          </div>
+
+          <p class="hint-text" id="exposureAdvice">
+            尼康提示：建议开启「高光重点测光」或「点测光」对准月亮亮部，防止满月过曝。
+          </p>
+        </div>
       </section>
 
-      <!-- 4. 24小时轨迹与拍摄建议 -->
-      <section class="card trajectory-card">
-        <div class="card-header">
-          <h2>24小时高度角轨迹 & 拍摄建议</h2>
-          <span class="muted" id="shootingWindowBadge">--</span>
-        </div>
+      <!-- 页面 4: 24小时轨迹与尼康检查清单 -->
+      <section class="page" id="page-trajectory">
+        <div class="card trajectory-card">
+          <div class="card-header">
+            <h2>24小时高度角轨迹 & 尼康清单</h2>
+            <span class="muted" id="shootingWindowBadge">--</span>
+          </div>
 
-        <canvas id="trajectoryCanvas" width="460" height="190"></canvas>
+          <canvas id="trajectoryCanvas" width="460" height="190"></canvas>
 
-        <div class="checklist-box">
-          <h3>尼康拍月检查清单</h3>
-          <ul class="checklist" id="checklist">
-            <li><label><input type="checkbox" /> 图像品质设为 NEF (RAW) 14-bit 无损压缩</label></li>
-            <li><label><input type="checkbox" /> 上三脚架并关闭镜头 VR 与机身防抖 (IBIS)</label></li>
-            <li><label><input type="checkbox" /> 切换 MF 手动对焦 + 开启峰值对焦 + 放大 100% 对焦</label></li>
-            <li><label><input type="checkbox" /> 测光设为「高光重点测光」，开启曝光延迟模式 (2s)</label></li>
-          </ul>
+          <div class="checklist-box">
+            <h3>尼康拍月检查清单</h3>
+            <ul class="checklist" id="checklist">
+              <li><label><input type="checkbox" /> 图像品质设为 NEF (RAW) 14-bit 无损压缩</label></li>
+              <li><label><input type="checkbox" /> 上三脚架并关闭镜头 VR 与机身防抖 (IBIS)</label></li>
+              <li><label><input type="checkbox" /> 切换 MF 手动对焦 + 开启峰值对焦 + 放大 100% 对焦</label></li>
+              <li><label><input type="checkbox" /> 测光设为「高光重点测光」，开启曝光延迟模式 (2s)</label></li>
+            </ul>
+          </div>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- 底部导航栏 -->
+  <nav class="bottom-nav" aria-label="功能页面切换">
+    <button class="nav-item active" data-target="page-ephemeris">
+      <span class="nav-icon">🌙</span>
+      <span class="nav-label">星历</span>
+    </button>
+    <button class="nav-item" data-target="page-framing">
+      <span class="nav-icon">📷</span>
+      <span class="nav-label">取景</span>
+    </button>
+    <button class="nav-item" data-target="page-exposure">
+      <span class="nav-icon">⏱️</span>
+      <span class="nav-label">曝光</span>
+    </button>
+    <button class="nav-item" data-target="page-trajectory">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">轨迹</span>
+    </button>
+  </nav>
 
   <script src="astronomy.js"></script>
   <script src="app.js"></script>
