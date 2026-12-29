@@ -1,6 +1,12 @@
-# 月迹 · Z fc 1.5
+# 月迹 · Z fc 1.6
 
 独立的原生 Android 拍月助手，包名为 `studio.lunafc.moon`。与仓库根目录的 LunaShot 分开构建，可同时安装。
+
+## 1.6 月轨标志与启动交接
+
+渐变月牙与轨道光点过渡到日期对应的月面。等待纹理就绪的额外时间上限为 450 ms。构建使用 Android SDK 的 aapt2。
+
+在本目录运行 `powershell -ExecutionPolicy Bypass -File tests/run.ps1`，用 PyEphem 无折射参考值检查 12 组方位，角距容差为 0.15°。安装 Python 与 opencv-python 后，使用 `python tests/startup.py clip.mp4` 检查从启动标志开始的竖屏录屏。亮度阈值只能筛查黑帧，不能衡量帧率或真机流畅度。
 
 ## 1.5 图标与启动过渡
 

@@ -8,7 +8,8 @@ New-Item -ItemType Directory -Force classes | Out-Null
 Invoke-BuildStep javac -encoding UTF-8 --release 8 -cp $j -d classes Main.java Finder.java Lunar.java Panel.java Ui.java
 Invoke-BuildStep jar cf app.jar -C classes .
 Invoke-BuildStep "$b\d8.bat" --lib $j --min-api 26 app.jar
-Invoke-BuildStep "$b\aapt.exe" package -f -M AndroidManifest.xml -S res -I $j -F app.apk
+Invoke-BuildStep "$b\aapt2.exe" compile --dir res -o resources.zip
+Invoke-BuildStep "$b\aapt2.exe" link --manifest AndroidManifest.xml -I $j -o app.apk resources.zip
 Invoke-BuildStep "$b\aapt.exe" add app.apk classes.dex
 Invoke-BuildStep "$b\zipalign.exe" -f 4 app.apk aligned.apk
 $key="$HOME\.android\debug.keystore"

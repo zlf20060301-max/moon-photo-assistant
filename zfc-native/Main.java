@@ -162,6 +162,7 @@ public class Main extends Activity {
    ready=true;postInvalidate();
    }).start();
   }
+  double current(){return phase;}
   void light(){
    float a=(float)Math.sin(phase*Math.PI*2),b=-(float)Math.cos(phase*Math.PI*2);
    for(int k=0;k<pixels.length;k++){
