@@ -14,7 +14,9 @@ import static java.lang.Math.*;
 
 public class Finder extends Activity implements LocationListener,SensorEventListener,TextureView.SurfaceTextureListener {
  static final String GPS="android.permission.ACCESS_FINE_LOCATION",NET="android.permission.ACCESS_COARSE_LOCATION",CAM="android.permission.CAMERA";
- TextView pos,weather,target,state;
+ boolean pausedCam;
+ TextView cameraKey;
+ TextView heightValue,visibility,pos,weather,target,state;
  LocationManager lm; SensorManager sm;
  Location fix; Camera camera; TextureView preview; Overlay overlay;
  boolean active,tracking,oriented,poor,streaming;
@@ -33,21 +35,32 @@ public class Finder extends Activity implements LocationListener,SensorEventList
   super.onCreate(b);getWindow().addFlags(128);getWindow().setStatusBarColor(0xff09111d);
   lm=(LocationManager)getSystemService(LOCATION_SERVICE);sm=(SensorManager)getSystemService(SENSOR_SERVICE);
   LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(0xff09111d);setContentView(root);
+  root.setPadding(dp(12),0,dp(12),dp(10));getWindow().setNavigationBarColor(0xff09111d);
   LinearLayout bar=new LinearLayout(this);root.addView(bar);
   text(bar,"‹ 返回",15,amber,48,1).setOnClickListener(v->finish());
-  text(bar,"实景寻月",19,-1,48,2);
-  text(bar,"相机",15,amber,48,1).setOnClickListener(v->{if(!granted(CAM))requestPermissions(new String[]{CAM},1);else open();});
-  target=text(root,"请先定位以计算月球方位",16,amber,42,0);
+  text(bar,"实景寻月",19,-1,48,2).setTypeface(Typeface.DEFAULT_BOLD);
+  cameraKey=text(bar,"开相机",14,amber,48,1);cameraKey.setOnClickListener(v->{if(camera!=null){pausedCam=true;closeCam();preview.setAlpha(0f);state.setText("预览已关闭，仍可定位与查询天气");return;}pausedCam=false;if(!granted(CAM))requestPermissions(new String[]{CAM},1);else open();});
+  Ui.touch(bar.getChildAt(0));Ui.touch(bar.getChildAt(2));
+  LinearLayout metrics=new LinearLayout(this);root.addView(metrics);Ui.surface(metrics,0xff101e30,16);
+  target=text(metrics,"",18,amber,62,1);heightValue=text(metrics,"",18,amber,62,1);visibility=text(metrics,"",14,-1,62,1);
+  root.addView(new Space(this),-1,dp(8));
   FrameLayout frame=new FrameLayout(this);root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
+  Ui.surface(frame,0xff050c16,18);frame.setClipToOutline(true);
   preview=new TextureView(this);preview.setSurfaceTextureListener(this);frame.addView(preview);
-  overlay=new Overlay();frame.addView(overlay);
-  state=text(root,"点击「相机」开启后置预览",13,-1,40,0);
-  pos=text(root,"尚未定位  ·  仅在本页使用位置",13,0xffb4cbe4,40,0);
-  weather=text(root,"查天气会向 Open-Meteo 发送\n保留两位小数的经纬度",13,-1,52,0);
-  LinearLayout controls=new LinearLayout(this);controls.setBackgroundColor(0xff142235);root.addView(controls);
+  overlay=new Overlay();frame.addView(overlay);overlay.setContentDescription("后置相机取景窗");overlay.setOnClickListener(v->{if(!streaming)bar.getChildAt(2).performClick();});
+  state=text(root,"竖持手机，开启相机后跟随金色指引",13,-1,40,0);
+  LinearLayout dock=new LinearLayout(this);dock.setOrientation(1);root.addView(dock);Ui.surface(dock,0xff101e30,18);dock.setPadding(dp(8),dp(4),dp(8),dp(8));
+  pos=text(dock,"尚未定位  ·  仅在本页使用位置",13,0xffb4cbe4,40,0);
+  weather=text(dock,"查天气会向 Open-Meteo 发送\n保留两位小数的经纬度",13,-1,52,0);
+  LinearLayout controls=new LinearLayout(this);dock.addView(controls);
   text(controls,"手机定位",15,amber,54,1).setOnClickListener(v->{if(!granted(GPS))requestPermissions(new String[]{GPS,NET},2);else locate();});
   text(controls,"手动坐标",15,amber,54,1).setOnClickListener(v->manual());
   text(controls,"查天气",15,amber,54,1).setOnClickListener(v->fetch());
+  for(int i=0;i<3;i++){
+   TextView key=(TextView)controls.getChildAt(i);Ui.touch(key);key.setTextSize(14);
+   LinearLayout.LayoutParams layout=(LinearLayout.LayoutParams)key.getLayoutParams();layout.height=dp(48);layout.leftMargin=i==0?0:dp(8);
+   Ui.surface(key,i==0?amber:0xff20334b,13);key.setTextColor(i==0?0xff09111d:-1);
+  }
   if(granted(CAM))state.setText("正在打开后置相机…");
  }
  public void onRequestPermissionsResult(int code,String[] p,int[] r){
@@ -91,10 +104,12 @@ public class Finder extends Activity implements LocationListener,SensorEventList
  }
  String grid(Location l){return fmt("latitude=%.2f&longitude=%.2f",l.getLatitude(),l.getLongitude());}
  void update(){
-  if(fix==null)target.setText("请先定位以计算月球方位");
+  if(fix==null){Ui.metric(target,"方位角 AZ","—");Ui.metric(heightValue,"高度角 ALT","—");visibility.setText("等待定位");}
   else{
    double[] a=Lunar.at(System.currentTimeMillis(),fix.getLatitude(),fix.getLongitude());az=a[0];alt=a[1];
-   target.setText(fmt("%s %.1f°    高度 %+.1f°   %s",new String[]{"北","东北","东","东南","南","西南","西","西北"}[(int)round(az/45)%8],az,alt,alt<0?"地平线下":"真北基准"));
+   Ui.metric(target,"方位角 AZ",fmt("%.1f°",az));Ui.metric(heightValue,"高度角 ALT",fmt("%+.1f°",alt));
+   String dir=new String[]{"北","东北","东","东南","南","西南","西","西北"}[(int)round(az/45)%8];
+   Ui.metric(visibility,dir,alt<0?"地平线下":"地平线上");
   }overlay.invalidate();
  }
  final Runnable tick=new Runnable(){public void run(){update();handler.postDelayed(this,5000);}};
@@ -142,10 +157,10 @@ public class Finder extends Activity implements LocationListener,SensorEventList
  public void onSurfaceTextureAvailable(SurfaceTexture s,int w,int h){open();}
  public void onSurfaceTextureSizeChanged(SurfaceTexture s,int w,int h){closeCam();open();}
  public boolean onSurfaceTextureDestroyed(SurfaceTexture s){closeCam();return true;}
- public void onSurfaceTextureUpdated(SurfaceTexture s){if(camera!=null&&!streaming){streaming=true;state.setText("后置实景   ·   竖持手机，远离磁性物体");overlay.invalidate();}}
- void closeCam(){streaming=false;if(camera!=null){camera.release();camera=null;}overlay.invalidate();}
+ public void onSurfaceTextureUpdated(SurfaceTexture s){if(camera!=null&&!streaming){streaming=true;preview.setAlpha(1f);cameraKey.setText("关相机");state.setText("后置实景   ·   竖持手机，远离磁性物体");overlay.invalidate();}}
+ void closeCam(){cameraKey.setText("开相机");streaming=false;if(camera!=null){camera.release();camera=null;}overlay.invalidate();}
  void open(){
-  if(!active||!granted(CAM)||camera!=null||!preview.isAvailable())return;
+  if(pausedCam||!active||!granted(CAM)||camera!=null||!preview.isAvailable())return;
   try{
    Camera.CameraInfo info=new Camera.CameraInfo();
    for(int i=0;i<Camera.getNumberOfCameras();i++){
@@ -165,7 +180,7 @@ public class Finder extends Activity implements LocationListener,SensorEventList
    if(angle>1&&angle<175)fov=toDegrees(2*atan(tan(toRadians(angle/2))/sx));
    camera.setPreviewTexture(preview.getSurfaceTexture());camera.startPreview();
    state.setText("等待后置相机画面…");
-   camera.setErrorCallback((error,c)->{closeCam();state.setText("相机中断，请点「相机」重试");});
+   camera.setErrorCallback((error,c)->{closeCam();state.setText("相机中断，请点「开相机」重试");});
   }catch(Exception e){closeCam();state.setText("无法打开后置相机，请检查权限和占用后重试");}
  }
  class Overlay extends View{
@@ -174,7 +189,15 @@ public class Finder extends Activity implements LocationListener,SensorEventList
   protected void onDraw(Canvas c){
    float x=getWidth()/2f,y=getHeight()/2f;
    p.setTextSize(dp(15));p.setColor(amber);p.setStyle(Paint.Style.FILL);
-   if(!streaming){c.drawText("后置相机未开启",x,y,p);return;}
+   p.setStrokeWidth(dp(2));
+   for(int i=0;i<4;i++){
+    float u=i%2==0?dp(14):2*x-dp(14),v=i<2?dp(14):2*y-dp(14);
+    c.drawLine(u,v,u+(i%2==0?1:-1)*dp(15),v,p);c.drawLine(u,v,u,v+(i<2?1:-1)*dp(15),p);
+   }
+   if(!streaming){
+    p.setStyle(Paint.Style.STROKE);c.drawCircle(x,y-dp(18),dp(22),p);c.drawCircle(x,y-dp(18),dp(9),p);
+    p.setStyle(Paint.Style.FILL);c.drawText("轻触开启后置相机",x,y+dp(31),p);return;
+   }
    p.setStrokeWidth(dp(2));p.setStyle(Paint.Style.STROKE);p.setColor(-1);
    c.drawCircle(x,y,dp(18),p);c.drawLine(x-10,y,x+10,y,p);c.drawLine(x,y-10,x,y+10,p);
    p.setStyle(Paint.Style.FILL);

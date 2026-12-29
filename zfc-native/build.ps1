@@ -5,7 +5,7 @@ $b="$sdk\build-tools\35.0.0"
 $j="$sdk\platforms\android-35\android.jar"
 function Invoke-BuildStep { $exe=$args[0]; $params=$args[1..($args.Length-1)]; & $exe @params; if($LASTEXITCODE){throw "$exe failed"} }
 New-Item -ItemType Directory -Force classes | Out-Null
-Invoke-BuildStep javac -encoding UTF-8 --release 8 -cp $j -d classes Main.java Finder.java Lunar.java Panel.java
+Invoke-BuildStep javac -encoding UTF-8 --release 8 -cp $j -d classes Main.java Finder.java Lunar.java Panel.java Ui.java
 Invoke-BuildStep jar cf app.jar -C classes .
 Invoke-BuildStep "$b\d8.bat" --lib $j --min-api 26 app.jar
 Invoke-BuildStep "$b\aapt.exe" package -f -M AndroidManifest.xml -S res -I $j -F app.apk
