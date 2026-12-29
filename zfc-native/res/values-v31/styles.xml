@@ -1,0 +1,6 @@
+<resources>
+ <style name="Launch" parent="Night">
+  <item name="android:windowSplashScreenBackground">@color/night</item>
+  <item name="android:windowSplashScreenAnimatedIcon">@drawable/mark</item>
+ </style>
+</resources>

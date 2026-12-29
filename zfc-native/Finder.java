@@ -39,7 +39,7 @@ public class Finder extends Activity implements LocationListener,SensorEventList
   LinearLayout bar=new LinearLayout(this);root.addView(bar);
   text(bar,"‹ 返回",15,amber,48,1).setOnClickListener(v->finish());
   text(bar,"实景寻月",19,-1,48,2).setTypeface(Typeface.DEFAULT_BOLD);
-  cameraKey=text(bar,"开相机",14,amber,48,1);cameraKey.setOnClickListener(v->{if(camera!=null){pausedCam=true;closeCam();preview.setAlpha(0f);state.setText("预览已关闭，仍可定位与查询天气");return;}pausedCam=false;if(!granted(CAM))requestPermissions(new String[]{CAM},1);else open();});
+  cameraKey=text(bar,"开相机",14,amber,48,1);cameraKey.setOnClickListener(v->{if(camera!=null){pausedCam=true;preview.animate().cancel();closeCam();preview.setAlpha(0f);state.setText("预览已关闭，仍可定位与查询天气");return;}pausedCam=false;if(!granted(CAM))requestPermissions(new String[]{CAM},1);else open();});
   Ui.touch(bar.getChildAt(0));Ui.touch(bar.getChildAt(2));
   LinearLayout metrics=new LinearLayout(this);root.addView(metrics);metrics.setPadding(0,dp(2),0,dp(2));
   target=text(metrics,"",18,amber,62,1);heightValue=text(metrics,"",18,amber,62,1);visibility=text(metrics,"",14,-1,62,1);
@@ -132,6 +132,7 @@ public class Finder extends Activity implements LocationListener,SensorEventList
   }).start();
  }
 
+ public void finish(){super.finish();Ui.slide(this,true);}
  protected void onResume(){
   super.onResume();active=true;tick.run();
   Sensor rv=sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
@@ -157,7 +158,7 @@ public class Finder extends Activity implements LocationListener,SensorEventList
  public void onSurfaceTextureAvailable(SurfaceTexture s,int w,int h){open();}
  public void onSurfaceTextureSizeChanged(SurfaceTexture s,int w,int h){closeCam();open();}
  public boolean onSurfaceTextureDestroyed(SurfaceTexture s){closeCam();return true;}
- public void onSurfaceTextureUpdated(SurfaceTexture s){if(camera!=null&&!streaming){streaming=true;preview.setAlpha(1f);cameraKey.setText("关相机");state.setText("后置实景   ·   竖持手机，远离磁性物体");overlay.invalidate();}}
+ public void onSurfaceTextureUpdated(SurfaceTexture s){if(camera!=null&&!streaming){streaming=true;preview.setAlpha(1f);if(Ui.motion()){preview.setAlpha(0f);preview.animate().alpha(1f).setDuration(200).start();}cameraKey.setText("关相机");state.setText("后置实景   ·   竖持手机，远离磁性物体");overlay.invalidate();}}
  void closeCam(){cameraKey.setText("开相机");streaming=false;if(camera!=null){camera.release();camera=null;}overlay.invalidate();}
  void open(){
   if(pausedCam||!active||!granted(CAM)||camera!=null||!preview.isAvailable())return;

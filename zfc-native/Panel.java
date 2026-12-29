@@ -27,7 +27,7 @@ final class Panel extends Dialog {
   LinearLayout head=row(0);TextView h=text(head,title,21,white,40,1);h.setTypeface(Typeface.DEFAULT_BOLD);
   TextView close=text(head,"×",23,soft,48,0);close.setWidth(dp(48));close.setGravity(17);feedback(close);close.setContentDescription("关闭");close.setOnClickListener(v->dismiss());
  }
- public void show(){super.show();getWindow().setLayout(Math.min(dp(410),a.getResources().getDisplayMetrics().widthPixels-dp(32)),-2);}
+ public void show(){super.show();Ui.appear(getWindow().getDecorView());getWindow().setLayout(Math.min(dp(410),a.getResources().getDisplayMetrics().widthPixels-dp(32)),-2);}
  LinearLayout row(int top){
   LinearLayout l=new LinearLayout(a);l.setGravity(17);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);
   p.topMargin=dp(top);body.addView(l,p);return l;

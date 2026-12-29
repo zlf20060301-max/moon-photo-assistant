@@ -41,21 +41,21 @@ public class Main extends Activity {
   new Panel(this,title).choices(items,current,i->{fn.accept(i);refresh();});
  }
  protected void onCreate(Bundle b){
-  super.onCreate(b);getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
+  super.onCreate(b);getWindow().setBackgroundDrawable(new ColorDrawable(bg));getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
   prefs=getSharedPreferences("camera",0);focal=prefs.getInt("f",300);ap=prefs.getInt("a",6);iso=prefs.getInt("i",200);frames=prefs.getInt("n",48);ev=prefs.getInt("e",0);
   ScrollView scroll=new ScrollView(this);scroll.setVerticalScrollBarEnabled(false);scroll.setBackgroundColor(bg);page=new LinearLayout(this);page.setOrientation(1);page.setPadding(dp(16),dp(8),dp(16),dp(28));scroll.addView(page);setContentView(scroll);
   LinearLayout row=box(page,false,0,0,0);
   TextView brand=label(row,"月迹",21,ink,48,1);brand.setTypeface(Typeface.DEFAULT_BOLD);brand.setLetterSpacing(.1f);
-  TextView prev=label(row,"‹",25,muted,48,0);prev.setWidth(dp(48));prev.setGravity(17);Ui.touch(prev);prev.setOnClickListener(v->{offset--;refresh();});prev.setContentDescription("前一天");
-  date=label(row,"",13,ink,48,0);date.setGravity(17);Ui.touch(date);date.setOnClickListener(v->{offset=0;refresh();});
-  TextView next=label(row,"›",25,muted,48,0);next.setWidth(dp(48));next.setGravity(17);Ui.touch(next);next.setOnClickListener(v->{offset++;refresh();});next.setContentDescription("后一天");
+  TextView prev=label(row,"‹",25,muted,48,0);prev.setWidth(dp(48));prev.setGravity(17);Ui.touch(prev);prev.setOnClickListener(v->{offset--;refresh();swapDay();});prev.setContentDescription("前一天");
+  date=label(row,"",13,ink,48,0);date.setGravity(17);Ui.touch(date);date.setOnClickListener(v->{offset=0;refresh();swapDay();});
+  TextView next=label(row,"›",25,muted,48,0);next.setWidth(dp(48));next.setGravity(17);Ui.touch(next);next.setOnClickListener(v->{offset++;refresh();swapDay();});next.setContentDescription("后一天");
   LinearLayout hero=box(page,false,0,0,0);
   LinearLayout stats=box(hero,true,0,0,0);stats.setLayoutParams(new LinearLayout.LayoutParams(0,-2,.87f));stats.setPadding(dp(6),0,0,0);
   TextView model=label(stats,"NIKON  Z fc   /   DX",11,gold,26,0);model.setLetterSpacing(.09f);
   phaseTitle=label(stats,"",32,ink,54,0);phaseTitle.setTypeface(Typeface.DEFAULT_BOLD);
   info=label(stats,"",14,muted,0,0);info.setLineSpacing(dp(5),1);
   sky=new Sky();hero.addView(sky,new LinearLayout.LayoutParams(0,dp(174),1.13f));
-  TextView find=button(box(page,false,0,0,6),"实景寻月",v->startActivity(new Intent(this,Finder.class)));
+  TextView find=button(box(page,false,0,0,6),"实景寻月",v->{startActivity(new Intent(this,Finder.class));Ui.slide(this,false);});
   paint(find,gold);find.setTextColor(bg);find.setTypeface(Typeface.DEFAULT_BOLD);find.setTextSize(16);
   Ui.icon(find,0,bg);find.setCompoundDrawablePadding(dp(9));find.addOnLayoutChangeListener((v,l,t,r,bottom,ol,ot,or,ob)->{int pad=Math.max(0,(r-l-dp(31)-(int)find.getPaint().measureText("实景寻月"))/2);if(find.getPaddingLeft()!=pad)find.setPadding(pad,0,pad,0);});
   row=box(page,false,0,0,4);label(row,"手动曝光",17,ink,48,0).setTypeface(Typeface.DEFAULT_BOLD);label(row,"    M",14,gold,48,1);
@@ -92,9 +92,14 @@ public class Main extends Activity {
   label(page,"现场检查",17,ink,54,0);
   label(page,"01   RAW 大尺寸，M 档，关闭自动 ISO。快门拨盘转到 1/3 STEP，用主指令拨盘调速。\n\n02   架稳三脚架，放大月面明暗交界处，手动对焦至环形山边缘清晰。\n\n03   先试拍并检查高光。月面过曝就按 − ⅓，再把新快门值调到相机上。\n\n04   固定机位连续拍摄，留意月球漂移。拍完挑清晰帧对齐叠加。",14,ink,0,0).setLineSpacing(dp(3),1);
   label(page,"\n月相按当地正午与平均朔望月估算，图示不含地平旋转。点日期回到今天。月面纹理来自 NASA/GSFC/Arizona State University（LRO），示意图不含天平动。曝光以满月 f/11、ISO 100、1/100 秒为基准，按月相经验修正。仅供晴空试拍，未计入薄云、低空消光或月食。",12,muted,0,0);
-  refresh();
+  refresh();if(b==null)Ui.launch(this,scroll,sky);
  }
  String num(double a){return a==(int)a?""+(int)a:""+a;}
+ void swapDay(){
+  if(!Ui.motion())return;
+  sky.setAlpha(.65f);sky.setScaleX(.96f);sky.setScaleY(.96f);
+  sky.animate().alpha(1).scaleX(1).scaleY(1).setDuration(220).start();Ui.appear(info);
+ }
  void lensDialog(){
   Panel d=new Panel(this,"镜头焦距"); EditText input=d.input(""+focal,true);
   d.ok.setOnClickListener(v->{try{int f=Integer.parseInt(input.getText().toString());if(f>=8&&f<=3000){focal=f;refresh();d.dismiss();return;}}catch(Exception ignored){}d.error("请输入 8 到 3000 的整数");});
