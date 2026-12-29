@@ -46,6 +46,7 @@ public class Main extends Activity {
   LinearLayout row=box(page,false,0,0,0);
   label(row,"月迹",23,ink,44,1).setTypeface(Typeface.DEFAULT_BOLD);
   label(row,"NIKON   Z fc    /    DX",12,gold,44,0);
+  TextView find=button(box(page,false,card,0,4),"定位与天气     ·     相机实景寻月    →",v->startActivity(new Intent(this,Finder.class)));
   LinearLayout hero=box(page,true,card,8,6);
   row=box(hero,false,0,0,0);
   button(row,"‹",v->{offset--;refresh();}).setTextSize(26);
