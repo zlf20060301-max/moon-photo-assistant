@@ -55,14 +55,13 @@ public class Finder extends Activity implements LocationListener,SensorEventList
   else if(granted(GPS)||granted(NET))locate();else pos.setText("未获定位权限，可手动输入坐标");
  }
  void manual(){
-  EditText e=new EditText(this);e.setHint("纬度, 经度（十进制度）");e.setSingleLine();
-  AlertDialog d=new AlertDialog.Builder(this).setTitle("输入 WGS84 坐标").setView(e).setNegativeButton("取消",null).setPositiveButton("使用",null).show();
-  d.getButton(-1).setOnClickListener(v->{try{
+  Panel d=new Panel(this,"手动坐标"); EditText e=d.input("",false);
+  d.ok.setOnClickListener(v->{try{
    String[] a=e.getText().toString().trim().split("[,， ]+");
    double x=Double.parseDouble(a[0]),y=Double.parseDouble(a[1]);
    if(a.length!=2||!(abs(x)<=90&&abs(y)<=180))throw new Exception();
    Location l=new Location("manual");l.setLatitude(x);l.setLongitude(y);stopFix();use(l);d.dismiss();
-  }catch(Exception ex){e.setError("纬度 ±90，经度 ±180");}});
+  }catch(Exception ex){d.error("纬度 ±90，经度 ±180");}});
  }
  final Runnable timeout=()->{stopFix();if(fix==null)pos.setText("定位超时，请到开阔处重试或手动输入");};
  void stopFix(){handler.removeCallbacks(timeout);lm.removeUpdates(this);tracking=false;}

@@ -37,7 +37,8 @@ public class Main extends Activity {
   TextView v=label(l,s,15,gold,46,1);v.setGravity(Gravity.CENTER);v.setOnClickListener(cb);return v;
  }
  void choose(String title,String[] items,java.util.function.IntConsumer fn){
-  new AlertDialog.Builder(this).setTitle(title).setItems(items,(d,i)->{fn.accept(i);refresh();}).show();
+  int current=java.util.Arrays.asList(items).indexOf(title.contains("ISO")?(""+iso):title.contains("光圈")?("f/"+num(apertures[ap])):(frames+" 张"));
+  new Panel(this,title).choices(items,current,i->{fn.accept(i);refresh();});
  }
  protected void onCreate(Bundle b){
   super.onCreate(b);getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
@@ -76,9 +77,8 @@ public class Main extends Activity {
  }
  String num(double a){return a==(int)a?""+(int)a:""+a;}
  void lensDialog(){
-  EditText input=new EditText(this);input.setInputType(2);input.setText(""+focal);input.selectAll();
-  AlertDialog d=new AlertDialog.Builder(this).setTitle("实际焦距（含增倍镜）· mm").setView(input).setNegativeButton("取消",null).setPositiveButton("确定",null).show();
-  d.getButton(-1).setOnClickListener(v->{try{int f=Integer.parseInt(input.getText().toString());if(f>=8&&f<=3000){focal=f;refresh();d.dismiss();return;}}catch(Exception ignored){}input.setError("请输入 8 至 3000");});
+  Panel d=new Panel(this,"镜头焦距"); EditText input=d.input(""+focal,true);
+  d.ok.setOnClickListener(v->{try{int f=Integer.parseInt(input.getText().toString());if(f>=8&&f<=3000){focal=f;refresh();d.dismiss();return;}}catch(Exception ignored){}d.error("请输入 8 到 3000 的整数");});
  }
  protected void onResume(){super.onResume();refresh();}
  void refresh(){
@@ -99,13 +99,13 @@ public class Main extends Activity {
  }
  void timerMenu(){
   String[] options={"16 张","32 张","48 张","64 张","100 张"};
-  choose("计划张数 · 每秒一次提示",options,i->{frames=new int[]{16,32,48,64,100}[i];timer();});
+  choose("计划张数",options,i->{frames=new int[]{16,32,48,64,100}[i];timer();});
  }
  CountDownTimer clock;
  void timer(){
-  AlertDialog d=new AlertDialog.Builder(this).setTitle("堆栈计时  /  "+frames+" 张").setMessage("在相机上设置每秒一张的间隔拍摄。点击开始，倒数 3 秒后同步启动相机。\n\n仅显示计划进度，不触发快门。").setNegativeButton("关闭",null).setPositiveButton("开始",null).show();
+  Panel d=new Panel(this,"堆栈计时 · "+frames+" 张"); d.setMessage("在相机上设置每秒一张。倒数 3 秒后，请手动启动相机。");d.actions("关闭","开始");d.show();
   d.setOnDismissListener(x->{if(clock!=null)clock.cancel();getWindow().clearFlags(128);});
-  d.getButton(-1).setOnClickListener(v->{getWindow().addFlags(128);v.setEnabled(false);
+  d.ok.setOnClickListener(v->{getWindow().addFlags(128);v.setEnabled(false);
    long begin=SystemClock.elapsedRealtime()+3000;
    clock=new CountDownTimer(3000+frames*1000,100){
     public void onTick(long ms){long t=SystemClock.elapsedRealtime()-begin;d.setMessage(t<0?"准备  ·  "+((999-t)/1000)+" 秒":"计划进度    "+Math.min(frames,1+t/1000)+" / "+frames+" 张\n\n请留意取景边缘与焦点");}
