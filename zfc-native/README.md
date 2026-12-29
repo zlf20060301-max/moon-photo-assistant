@@ -1,8 +1,12 @@
-# 月迹 · Z fc 1.3
+# 月迹 · Z fc 1.4
 
 独立的原生 Android 拍月助手，包名为 `studio.lunafc.moon`。与仓库根目录的 LunaShot 分开构建，可同时安装。
 
-## 1.3 主页与实景寻月
+## 1.4 月面与拍摄控制
+
+主页按日期渲染月面，显示曝光补偿刻度并提供镜头及堆栈快捷入口。按平均朔望月估算光照，示意图不含天平动与地平旋转。
+
+纹理 [NASA Scientific Visualization Studio, CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) · NASA/GSFC/Arizona State University · LRO LROC · lroc_color_2k.jpg。应用在本地进行球面投影与明暗渲染。
 
 <img src="Home.png" width="300" alt="主页"> <img src="Finder.png" width="300" alt="手动示例坐标，预览关闭">
 

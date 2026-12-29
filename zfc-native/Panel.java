@@ -10,7 +10,7 @@ import java.util.function.IntConsumer;
 final class Panel extends Dialog {
  final Activity a;
  final LinearLayout body;
- final int gold=0xffffce88,white=0xfff2f6fc,soft=0xffa8bad1,light=0xff20334b,base=0xff111f31;
+ final int gold=0xffeacb92,white=0xfff2f6fc,soft=0xffa8bad1,light=0xff282e38,base=0xff181c23;
  TextView ok,note;
  int dp(int x){return Math.round(x*a.getResources().getDisplayMetrics().density);}
  GradientDrawable shape(int c,int r,int edge){
@@ -78,10 +78,10 @@ final class Panel extends Dialog {
  EditText input(String initial,boolean lens){
   String help=lens?"使用增倍镜时，请输入增倍后的焦距":"WGS84 坐标，先纬度后经度";
   setMessage(help);
-  LinearLayout field=row(16);field.setBackground(shape(0xff091422,16,0xff415775));
+  LinearLayout field=row(16);field.setBackground(shape(0xff0b0d11,16,0xff415775));
   EditText e=new EditText(a);e.setSingleLine();e.setBackground(null);e.setTextColor(white);e.setHintTextColor(soft);e.setHighlightColor(0x665a93b9);
   e.setContentDescription(lens?"实际焦距，毫米":"纬度和经度");e.setTextSize(lens?32:16);e.setGravity(lens?17:16);e.setPadding(dp(lens?2:12),0,dp(lens?2:12),0);
-  e.setOnFocusChangeListener((v,focus)->field.setBackground(shape(0xff091422,16,focus?gold:0xff415775)));
+  e.setOnFocusChangeListener((v,focus)->field.setBackground(shape(0xff0b0d11,16,focus?gold:0xff415775)));
   field.addView(e,new LinearLayout.LayoutParams(0,dp(66),1));
   TextView[] chips=new TextView[4];
   TextView equivalent=lens?text(row(6),"",13,soft,26,1):null;

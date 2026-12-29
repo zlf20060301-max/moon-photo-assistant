@@ -22,7 +22,7 @@ public class Finder extends Activity implements LocationListener,SensorEventList
  boolean active,tracking,oriented,poor,streaming;
  float[] acc,mag,matrix=new float[9];
  double az,alt,decl,fov=48;
- int amber=0xffffce88,request;
+ int amber=0xffeacb92,request;
  Handler handler=new Handler(Looper.getMainLooper());
  String fmt(String s,Object...args){return String.format(Locale.US,s,args);}
  int dp(int a){return round(a*getResources().getDisplayMetrics().density);}
@@ -32,25 +32,25 @@ public class Finder extends Activity implements LocationListener,SensorEventList
  }
  boolean granted(String p){return checkSelfPermission(p)==0;}
  protected void onCreate(Bundle b){
-  super.onCreate(b);getWindow().addFlags(128);getWindow().setStatusBarColor(0xff09111d);
+  super.onCreate(b);getWindow().addFlags(128);getWindow().setStatusBarColor(0xff0b0d11);
   lm=(LocationManager)getSystemService(LOCATION_SERVICE);sm=(SensorManager)getSystemService(SENSOR_SERVICE);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(0xff09111d);setContentView(root);
-  root.setPadding(dp(12),0,dp(12),dp(10));getWindow().setNavigationBarColor(0xff09111d);
+  LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(0xff0b0d11);setContentView(root);
+  root.setPadding(dp(12),0,dp(12),dp(10));getWindow().setNavigationBarColor(0xff0b0d11);
   LinearLayout bar=new LinearLayout(this);root.addView(bar);
   text(bar,"‹ 返回",15,amber,48,1).setOnClickListener(v->finish());
   text(bar,"实景寻月",19,-1,48,2).setTypeface(Typeface.DEFAULT_BOLD);
   cameraKey=text(bar,"开相机",14,amber,48,1);cameraKey.setOnClickListener(v->{if(camera!=null){pausedCam=true;closeCam();preview.setAlpha(0f);state.setText("预览已关闭，仍可定位与查询天气");return;}pausedCam=false;if(!granted(CAM))requestPermissions(new String[]{CAM},1);else open();});
   Ui.touch(bar.getChildAt(0));Ui.touch(bar.getChildAt(2));
-  LinearLayout metrics=new LinearLayout(this);root.addView(metrics);Ui.surface(metrics,0xff101e30,16);
+  LinearLayout metrics=new LinearLayout(this);root.addView(metrics);metrics.setPadding(0,dp(2),0,dp(2));
   target=text(metrics,"",18,amber,62,1);heightValue=text(metrics,"",18,amber,62,1);visibility=text(metrics,"",14,-1,62,1);
   root.addView(new Space(this),-1,dp(8));
   FrameLayout frame=new FrameLayout(this);root.addView(frame,new LinearLayout.LayoutParams(-1,0,1));
-  Ui.surface(frame,0xff050c16,18);frame.setClipToOutline(true);
+  Ui.surface(frame,0xff06070a,18);frame.setClipToOutline(true);
   preview=new TextureView(this);preview.setSurfaceTextureListener(this);frame.addView(preview);
   overlay=new Overlay();frame.addView(overlay);overlay.setContentDescription("后置相机取景窗");overlay.setOnClickListener(v->{if(!streaming)bar.getChildAt(2).performClick();});
-  state=text(root,"竖持手机，开启相机后跟随金色指引",13,-1,40,0);
-  LinearLayout dock=new LinearLayout(this);dock.setOrientation(1);root.addView(dock);Ui.surface(dock,0xff101e30,18);dock.setPadding(dp(8),dp(4),dp(8),dp(8));
-  pos=text(dock,"尚未定位  ·  仅在本页使用位置",13,0xffb4cbe4,40,0);
+  state=text(root,"竖持手机，开启相机后跟随金色指引",13,0xffb1bac7,40,0);
+  LinearLayout dock=new LinearLayout(this);dock.setOrientation(1);root.addView(dock);Ui.surface(dock,0xff181c23,20);dock.setPadding(dp(8),dp(4),dp(8),dp(8));
+  pos=text(dock,"尚未定位  ·  仅在本页使用位置",13,0xffb1bac7,40,0);
   weather=text(dock,"查天气会向 Open-Meteo 发送\n保留两位小数的经纬度",13,-1,52,0);
   LinearLayout controls=new LinearLayout(this);dock.addView(controls);
   text(controls,"手机定位",15,amber,54,1).setOnClickListener(v->{if(!granted(GPS))requestPermissions(new String[]{GPS,NET},2);else locate();});
@@ -59,7 +59,7 @@ public class Finder extends Activity implements LocationListener,SensorEventList
   for(int i=0;i<3;i++){
    TextView key=(TextView)controls.getChildAt(i);Ui.touch(key);key.setTextSize(14);
    LinearLayout.LayoutParams layout=(LinearLayout.LayoutParams)key.getLayoutParams();layout.height=dp(48);layout.leftMargin=i==0?0:dp(8);
-   Ui.surface(key,i==0?amber:0xff20334b,13);key.setTextColor(i==0?0xff09111d:-1);
+   Ui.surface(key,i==0?amber:0xff282e38,13);key.setTextColor(i==0?0xff0b0d11:-1);
   }
   if(granted(CAM))state.setText("正在打开后置相机…");
  }
@@ -195,11 +195,15 @@ public class Finder extends Activity implements LocationListener,SensorEventList
     c.drawLine(u,v,u+(i%2==0?1:-1)*dp(15),v,p);c.drawLine(u,v,u,v+(i<2?1:-1)*dp(15),p);
    }
    if(!streaming){
+    p.setShader(new RadialGradient(x,y,Math.max(1,Math.min(x,y)),0xff222933,0xff06070a,Shader.TileMode.CLAMP));c.drawCircle(x,y,Math.min(x,y),p);p.setShader(null);
+    c.save();c.translate(x,y-dp(18));p.setStrokeWidth(dp(1));
+    for(int j=0;j<60;j++){p.setColor(j%5==0?amber:0xff505864);c.drawLine(0,-dp(42),0,-dp(j%5==0?36:39),p);c.rotate(6);}
+    c.restore();p.setColor(amber);
     p.setStyle(Paint.Style.STROKE);c.drawCircle(x,y-dp(18),dp(22),p);c.drawCircle(x,y-dp(18),dp(9),p);
-    p.setStyle(Paint.Style.FILL);c.drawText("轻触开启后置相机",x,y+dp(31),p);return;
+    p.setStyle(Paint.Style.FILL);c.drawText("轻触开启后置相机",x,y+dp(58),p);return;
    }
    p.setStrokeWidth(dp(2));p.setStyle(Paint.Style.STROKE);p.setColor(-1);
-   c.drawCircle(x,y,dp(18),p);c.drawLine(x-10,y,x+10,y,p);c.drawLine(x,y-10,x,y+10,p);
+   p.setStrokeWidth(dp(1));c.drawCircle(x,y,dp(18),p);c.drawLine(x-10,y,x+10,y,p);c.drawLine(x,y-10,x,y+10,p);
    p.setStyle(Paint.Style.FILL);
    if(fix==null){c.drawText("点击手机定位或手动输入坐标",x,dp(29),p);return;}
    if(!oriented){c.drawText("方向传感器未就绪，请参考上方角度",x,dp(29),p);return;}
